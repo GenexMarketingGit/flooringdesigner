@@ -138,14 +138,13 @@ class NFD_REST_Controller extends WP_REST_Controller
         if (is_user_logged_in()) {
             return 'user_' . get_current_user_id();
         }
-        $ip = $request->get_header('X-Forwarded-For');
-        if ($ip) {
-            $ip = explode(',', $ip)[0];
+        // REMOTE_ADDR is set by the server. Arbitrary client-supplied
+        // X-Forwarded-For must not bypass request throttling.
+        $ip = apply_filters('nfd_rate_limit_client_ip', $_SERVER['REMOTE_ADDR'] ?? '', $request);
+        if (!is_string($ip) || !filter_var($ip, FILTER_VALIDATE_IP)) {
+            $ip = 'anon';
         }
-        if (!$ip) {
-            $ip = $_SERVER['REMOTE_ADDR'] ?? 'anon';
-        }
-        return 'ip_' . sanitize_key($ip);
+        return 'ip_' . hash('sha256', $ip);
     }
 
     private function validate_room_image(array $file)

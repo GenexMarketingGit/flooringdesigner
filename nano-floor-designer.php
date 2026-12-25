@@ -2,7 +2,11 @@
 /**
  * Plugin Name: Nano-Floor Designer
  * Description: AI-powered flooring visualization directly inside WordPress using Google's Gemini 2.5 Flash Image model.
- * Version: 0.1.0
+ * Version: 0.1.1
+ * Update URI: https://github.com/GenexMarketingGit/flooringdesigner
+ * Requires at least: 6.6
+ * Requires PHP: 8.1
+ * Tested up to: 7.2
  * Author: Genex Marketing Agency Ltd.
  * License: GPL-2.0-or-later
  * Text Domain: nano-floor-designer
@@ -12,7 +16,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NFD_VERSION', '0.1.0');
+require_once plugin_dir_path(__FILE__) . 'includes/class-gx-github-updates.php';
+Nano_Floors_Github_Updates::hooks(__FILE__);
+
+define('NFD_VERSION', '0.1.1');
 if (!defined('NFD_PLUGIN_FILE')) {
     define('NFD_PLUGIN_FILE', __FILE__);
 }

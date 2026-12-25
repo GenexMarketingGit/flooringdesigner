@@ -32,9 +32,9 @@ class NFD_Gemini_Client
 
         $prompt = $this->build_prompt($sample, $reference_base64, $width, $height);
 
-        $url = $this->get_model_endpoint($model_id, true) . '?key=' . rawurlencode($api_key);
+        $url = $this->get_model_endpoint($model_id, true);
         $body = $this->build_body($model_id, true, $prompt, $room_base64, $room_mime, $reference_base64, $reference_mime);
-        $response = $this->request($url, $body);
+        $response = $this->request($url, $body, $api_key);
 
         if (is_wp_error($response)) {
             return ['error' => '[' . $model_id . '] ' . $response->get_error_message()];
@@ -54,11 +54,11 @@ class NFD_Gemini_Client
             $json = json_decode($response_body, true);
 
             if (!is_array($json)) {
-                $error_detail = 'Malformed API response: ' . substr($response_body, 0, 500);
+                $error_detail = 'Malformed Gemini API response';
             } elseif (!empty($json['error']['message'])) {
-                $error_detail = 'API Error: ' . $json['error']['message'];
+                $error_detail = 'Gemini API returned an error';
             } elseif (empty($json['candidates'])) {
-                $error_detail = 'API returned no candidates. Response: ' . substr($response_body, 0, 500);
+                $error_detail = 'Gemini API returned no candidates';
             } else {
                 $error_detail = __('No image returned', 'nano-floor-designer');
             }
@@ -168,32 +168,29 @@ class NFD_Gemini_Client
         return trim($model_id);
     }
 
-    private function request(string $url, array $body)
+    private function request(string $url, array $body, string $api_key)
     {
         $response = wp_remote_post($url, [
             'timeout' => 120,
-            'headers' => ['Content-Type' => 'application/json'],
+            'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => $api_key],
+            'redirection' => 0,
             'body' => wp_json_encode($body),
         ]);
         if ($this->settings->get('enable_debug_logging')) {
             error_log('[NFD] Gemini request to model: ' . $url);
             if (is_wp_error($response)) {
-                error_log('[NFD] Gemini WP_Error: ' . $response->get_error_message());
+                error_log('[NFD] Gemini transport error');
             } else {
                 $code = wp_remote_retrieve_response_code($response);
                 error_log('[NFD] Gemini response code: ' . $code);
-                if ($code >= 400) {
-                    error_log('[NFD] Gemini error response body: ' . wp_remote_retrieve_body($response));
-                }
             }
         }
         if (is_wp_error($response)) {
-            return $response;
+            return new WP_Error('nfd_gemini_transport_error', 'Gemini request could not be completed. Please try again.');
         }
         $code = wp_remote_retrieve_response_code($response);
         if ($code >= 400) {
-            $message = wp_remote_retrieve_body($response);
-            return new WP_Error('nfd_gemini_error', 'HTTP ' . $code . ': ' . $message);
+            return new WP_Error('nfd_gemini_error', 'Gemini API returned HTTP ' . $code . '. Check the configured API key, model access and quota.');
         }
         return $response;
     }

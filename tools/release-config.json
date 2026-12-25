@@ -1,0 +1,12 @@
+{
+  "slug": "nano-floor-designer",
+  "main": "nano-floor-designer.php",
+  "repo": "GenexMarketingGit/flooringdesigner",
+  "roots": [
+    "nano-floor-designer.php",
+    "README.md",
+    "assets",
+    "includes",
+    "blocks"
+  ]
+}

@@ -50,3 +50,10 @@ Responses include base64 data URIs and/or media URLs plus attachment IDs when up
 - Optional queue/cron integration for high-volume processing
 - Accessibility audit pass (aria attributes and focus management)
 - Deployment checklist for packaging or distribution
+
+## Distribution and updates
+- [Installable release ZIP](https://github.com/GenexMarketingGit/flooringdesigner/releases/latest/download/nano-floor-designer.zip). Existing installs must first install the updater-enabled version in the same plugin directory. Native updates follow WordPress and host auto-update settings.
+- API key is supplied by the site owner and stays server-side. Debug logging records only model/request status, not credentials or raw response bodies.
+- Requests from anonymous visitors are throttled using the server connection IP. A trusted reverse proxy integration may use the `nfd_rate_limit_client_ip` PHP filter to supply a verified client IP; never trust unverified forwarded headers.
+- Use Gemini project budget/quota controls, and place the form behind a trusted access control or bot mitigation if warranted. Public visitors can trigger billable Gemini requests.
+- User-submitted room and reference photos are sent to Google Gemini. Generated results can be stored in the site's Media Library and may be publicly accessible to anyone who knows their URLs. Configure retention and disclose this data flow to users before creating a public experience.
